@@ -1,7 +1,6 @@
 # Student Risk Early Warning (CS 105 Final Project)
 
-**Live API:** https://student-risk-api-bio0.onrender.com ([health check](https://student-risk-api-bio0.onrender.com/health), [interactive docs](https://student-risk-api-bio0.onrender.com/docs)).
-The free server sleeps when unused, so the first request can take about a minute.
+**Live API:** https://student-risk-api-bio0.onrender.com 
 
 ## Parts
 | Folder | Contents |
@@ -10,35 +9,6 @@ The free server sleeps when unused, so the first request can take about a minute
 | `notebooks/` | Google Colab notebook: EDA, preprocessing, models, evaluation |
 | `backend/` | FastAPI prediction API, hosted on Render |
 | `mobile/` | Flutter app |
-
-## Run the API
-```
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-Open http://127.0.0.1:8000/docs to try it.
-
-## Run the app
-```
-cd mobile
-flutter pub get
-flutter run
-```
-The app uses the live API by default. To use the API on your own computer (in Chrome):
-```
-flutter run -d chrome --dart-define=API_URL=http://127.0.0.1:8000
-```
-Run the tests with sample data:
-```
-flutter test --dart-define=USE_MOCK=true
-```
-Build the APK (saved in `build/app/outputs/flutter-apk/`):
-```
-flutter build apk --release
-```
 
 ## Team
 | Member | Role |
