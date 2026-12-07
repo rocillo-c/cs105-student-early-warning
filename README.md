@@ -5,7 +5,8 @@ using information available after the first grading period.
 
 > For educational purposes only. Not for real decisions.
 
-**Status:** in progress. The API currently returns a dummy prediction.
+**Live API:** https://student-risk-api-bio0.onrender.com ([health check](https://student-risk-api-bio0.onrender.com/health), [interactive docs](https://student-risk-api-bio0.onrender.com/docs)).
+The free server sleeps when unused, so the first request can take about a minute.
 
 ## Parts
 | Folder | Contents |
@@ -14,7 +15,6 @@ using information available after the first grading period.
 | `notebooks/` | Google Colab notebook: EDA, preprocessing, models, evaluation |
 | `backend/` | FastAPI prediction API, hosted on Render |
 | `mobile/` | Flutter app |
-| `docs/` | Proposal, report and video script |
 
 ## Run the API
 ```
@@ -32,19 +32,27 @@ cd mobile
 flutter pub get
 flutter run
 ```
-The app uses a mock response by default. To use an API:
+The app uses the live API by default. To use the API on your own computer (in Chrome):
 ```
-flutter run --dart-define=API_URL=http://127.0.0.1:8000
+flutter run -d chrome --dart-define=API_URL=http://127.0.0.1:8000
+```
+Run the tests with sample data:
+```
+flutter test --dart-define=USE_MOCK=true
+```
+Build the APK (saved in `build/app/outputs/flutter-apk/`):
+```
+flutter build apk --release
 ```
 
 ## Team
 | Member | Role |
 |---|---|
 | Trexan Sanico | Project Lead, Evaluation |
-| Mary Coolen Nandin | EDA, Documentation and Video |
+| Mary Coolen Nandin | EDA, Documentation |
 | Czharina Mae Jacildo | Data Engineering |
 | Cassandra Jielin Rocillo | Machine Learning |
-| Marvin Luiz Palabrica | Backend |
+| Marvin Luiz Palabrica | Backend, Video Editing |
 | Luzie Ann Freires | Flutter |
 
 ## Dataset
