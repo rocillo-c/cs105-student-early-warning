@@ -1,0 +1,3 @@
+# scikit-learn, pandas and joblib are added later, pinned to the versions Colab prints.
+fastapi==0.165.2
+uvicorn==0.55.0
