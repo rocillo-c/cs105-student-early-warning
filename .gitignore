@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# Secrets and local settings
+.env
+.claude/
+# Flutter build output (mobile/.gitignore covers the rest)
+mobile/build/
+mobile/.dart_tool/
+# Windows shortcuts
+*.lnk
