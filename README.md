@@ -1,10 +1,5 @@
 # Student Risk Early Warning (CS 105 Final Project)
 
-A mobile app that estimates whether a student is at risk of failing a course,
-using information available after the first grading period.
-
-> For educational purposes only. Not for real decisions.
-
 **Live API:** https://student-risk-api-bio0.onrender.com ([health check](https://student-risk-api-bio0.onrender.com/health), [interactive docs](https://student-risk-api-bio0.onrender.com/docs)).
 The free server sleeps when unused, so the first request can take about a minute.
 
