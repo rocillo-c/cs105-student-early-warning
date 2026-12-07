@@ -1,3 +1,9 @@
-# scikit-learn, pandas and joblib are added later, pinned to the versions Colab prints.
 fastapi==0.165.2
 uvicorn==0.55.0
+# The model file needs the same versions that trained it in Colab.
+scikit-learn==1.6.1
+imbalanced-learn==0.14.2
+pandas==2.2.3
+numpy==2.4.6
+scipy==1.15.3
+joblib==1.6.0

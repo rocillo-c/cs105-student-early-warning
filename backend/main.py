@@ -1,18 +1,22 @@
 """Student risk API (FastAPI).
 
-STATUS: DUMMY MODE. /predict uses a simple hand-written rule so that the app
-and the Render deployment can be tested before the real model is trained.
-The trained pipeline (backend/model/) replaces dummy_predict() later.
+Loads the pipeline trained in notebooks/student_risk.ipynb and uses it to
+estimate whether a student is at risk of failing.
 """
+import json
+import logging
+from pathlib import Path
 from typing import Literal
 
+import joblib
+import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-app = FastAPI(title="Student Risk API", version="0.1.0")
+app = FastAPI(title="Student Risk API", version="1.0.0")
 
 # Lets the Flutter web build (used for quick testing in Chrome) call the API.
 app.add_middleware(
@@ -21,6 +25,34 @@ app.add_middleware(
 
 DISCLAIMER = "For educational purposes only. Not for real decisions."
 YesNo = Literal["yes", "no"]
+
+# Plain-language names for the explanation shown in the app.
+LABELS = {
+    "G1": "First period grade",
+    "failures": "Past class failures",
+    "age": "Age",
+    "studytime": "Weekly study time",
+    "traveltime": "Travel time to school",
+    "goout": "Going out with friends",
+    "Medu": "Mother's education",
+    "Fedu": "Father's education",
+    "higher": "Plans for higher education",
+    "schoolsup": "Extra support from school",
+    "famsup": "Study support from family",
+    "paid": "Extra paid classes",
+    "activities": "Extracurricular activities",
+    "internet": "Internet at home",
+}
+
+# Load the model once at startup, so each prediction is fast.
+MODEL_DIR = Path(__file__).parent / "model"
+try:
+    MODEL = joblib.load(MODEL_DIR / "model_pipeline.joblib")
+    INFO = json.loads((MODEL_DIR / "model_metadata.json").read_text(encoding="utf-8"))
+except Exception:
+    # Keep the API running so the app gets a clear message instead of no reply.
+    logging.exception("The model could not be loaded")
+    MODEL, INFO = None, None
 
 
 def whole_number(low: int, high: int):
@@ -91,27 +123,50 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return error_response(500, "server_error", "Something went wrong. Please try again.")
 
 
-def dummy_predict(student: StudentInput) -> dict:
-    """NOT A MODEL. A placeholder rule that returns the agreed JSON shape."""
-    at_risk = student.G1 < 10
+def make_prediction(student: dict) -> dict:
+    """Predict the risk and find the answers that changed it the most."""
+    features = list(INFO["features"])  # same columns, in the same order, as in training
+    typical = INFO["typical_values"]
+
+    # Row 0 is the real student. In each other row, one answer is replaced by a typical
+    # one. The change in probability shows how much that answer matters (notebook 6.6).
+    rows = [student] + [{**student, name: typical[name]} for name in features]
+    probabilities = MODEL.predict_proba(pd.DataFrame(rows)[features])[:, 1]
+    risk = float(probabilities[0])
+    effects = {name: risk - float(p) for name, p in zip(features, probabilities[1:])}
+
+    # Keep the three largest effects, ignoring changes under 1 percentage point.
+    top = sorted(effects, key=lambda name: abs(effects[name]), reverse=True)[:3]
+    top_factors = [
+        {
+            "feature": name,
+            "label": LABELS[name],
+            "effect": "raises_risk" if effects[name] > 0 else "lowers_risk",
+            "impact": round(abs(effects[name]), 3),
+        }
+        for name in top
+        if abs(effects[name]) >= 0.01
+    ]
+
+    at_risk = risk >= INFO["threshold"]
     return {
         "prediction": "at_risk" if at_risk else "pass",
-        "probability_at_risk": 0.75 if at_risk else 0.25,
-        "threshold": 0.5,
+        "probability_at_risk": round(risk, 3),
+        "threshold": INFO["threshold"],
+        # The alert level is low on purpose, so an alert does not mean "will fail".
         "message": (
-            "This student may be at risk of failing." if at_risk
-            else "This student is likely to pass."
+            "This student may be at risk and could need a check-in." if at_risk
+            else "This student is likely to pass, based on these answers."
         ),
-        "top_factors": [
-            {
-                "feature": "G1",
-                "label": "First period grade",
-                "effect": "raises_risk" if at_risk else "lowers_risk",
-                "impact": 0.25,
-            }
-        ],
+        "top_factors": top_factors,
         "disclaimer": DISCLAIMER,
     }
+
+
+def model_unavailable():
+    return error_response(
+        503, "model_unavailable", "The prediction service is not ready. Please try again later."
+    )
 
 
 @app.get("/health")
@@ -122,16 +177,14 @@ def health():
 
 @app.get("/model-info")
 def model_info():
-    """Data for the About the Model screen. Metrics stay null until we have real ones."""
-    return {
-        "algorithm": "Dummy rule (no trained model yet)",
-        "dataset": "UCI Student Performance (Portuguese course), 649 students",
-        "features": StudentInput.model_json_schema()["properties"],
-        "test_metrics": None,
-        "disclaimer": DISCLAIMER,
-    }
+    """Data for the About the Model screen, saved by the notebook."""
+    if MODEL is None:
+        return model_unavailable()
+    return {**INFO, "disclaimer": DISCLAIMER}
 
 
 @app.post("/predict")
 def predict(student: StudentInput):
-    return dummy_predict(student)
+    if MODEL is None:
+        return model_unavailable()
+    return make_prediction(student.model_dump())
