@@ -1,0 +1,128 @@
+{
+  "algorithm": "Logistic Regression",
+  "tuned": true,
+  "calibration": "sigmoid",
+  "dataset": "UCI Student Performance, Portuguese course (Cortez, 2008)",
+  "target": "at_risk = final grade (G3) below 10 out of 20",
+  "training_students": 519,
+  "test_students": 130,
+  "threshold": 0.19,
+  "features": {
+    "G1": {
+      "type": "integer",
+      "min": 0,
+      "max": 20
+    },
+    "failures": {
+      "type": "integer",
+      "min": 0,
+      "max": 3
+    },
+    "age": {
+      "type": "integer",
+      "min": 15,
+      "max": 22
+    },
+    "studytime": {
+      "type": "integer",
+      "min": 1,
+      "max": 4
+    },
+    "traveltime": {
+      "type": "integer",
+      "min": 1,
+      "max": 4
+    },
+    "goout": {
+      "type": "integer",
+      "min": 1,
+      "max": 5
+    },
+    "Medu": {
+      "type": "integer",
+      "min": 0,
+      "max": 4
+    },
+    "Fedu": {
+      "type": "integer",
+      "min": 0,
+      "max": 4
+    },
+    "higher": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "schoolsup": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "famsup": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "paid": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "activities": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "internet": {
+      "type": "string",
+      "values": [
+        "yes",
+        "no"
+      ]
+    }
+  },
+  "typical_values": {
+    "G1": 11,
+    "failures": 0,
+    "age": 17,
+    "studytime": 2,
+    "traveltime": 1,
+    "goout": 3,
+    "Medu": 2,
+    "Fedu": 2,
+    "higher": "yes",
+    "schoolsup": "no",
+    "famsup": "yes",
+    "paid": "no",
+    "activities": "no",
+    "internet": "yes"
+  },
+  "uses_student_features_file": false,
+  "test_metrics": {
+    "accuracy": 0.8154,
+    "precision": 0.45,
+    "recall": 0.9,
+    "f1_at_risk": 0.6,
+    "f1_macro": 0.74,
+    "roc_auc": 0.9
+  },
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.6.1",
+    "imbalanced-learn": "0.14.2",
+    "xgboost": "3.4.1",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0"
+  }
+}
