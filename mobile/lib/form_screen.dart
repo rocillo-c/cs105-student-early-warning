@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'about_screen.dart';
 import 'api_service.dart';
 import 'fields.dart';
+import 'result_screen.dart';
+import 'widgets.dart';
 
 class FormScreen extends StatefulWidget {
   const FormScreen({super.key});
@@ -15,6 +18,16 @@ class _FormScreenState extends State<FormScreen> {
   final Map<String, Object> _values = {}; // filled in by onSaved
   bool _loading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    wakeServer();
+  }
+
+  void _open(Widget screen) {
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
   Future<void> _submit() async {
     final form = _formKey.currentState!;
     if (!form.validate()) {
@@ -26,7 +39,7 @@ class _FormScreenState extends State<FormScreen> {
     setState(() => _loading = true);
     try {
       final result = await predict(_values);
-      if (mounted) _showResult(result);
+      if (mounted) _open(ResultScreen(result: result));
     } on ApiException catch (e) {
       if (mounted) _showMessage(e.message);
     } finally {
@@ -38,27 +51,6 @@ class _FormScreenState extends State<FormScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  /// Temporary. A full result screen with the explanation replaces this.
-  void _showResult(Prediction result) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(useMock ? 'Sample result (mock)' : 'Result'),
-        content: Text(
-          '${result.message}\n\n'
-          'Estimated chance of failing: ${(result.probability * 100).round()}%\n\n'
-          '${result.disclaimer}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildField(FormFieldSpec field) {
@@ -95,7 +87,16 @@ class _FormScreenState extends State<FormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Student Risk Check')),
+      appBar: AppBar(
+        title: const Text('Student Risk Check'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'About the Model',
+            onPressed: () => _open(const AboutScreen()),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -119,10 +120,7 @@ class _FormScreenState extends State<FormScreen> {
                   const SizedBox(height: 16),
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
-                  const Text(
-                    'The server may be waking up. This can take about a minute.',
-                    textAlign: TextAlign.center,
-                  ),
+                  const Text(wakingUpMessage, textAlign: TextAlign.center),
                 ],
               ],
             ),
