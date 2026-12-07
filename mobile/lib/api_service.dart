@@ -2,10 +2,15 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-/// Set when running or building:  --dart-define=API_URL=https://...
-/// If it is empty, the app uses sample (mock) data.
-const apiUrl = String.fromEnvironment('API_URL');
-const useMock = apiUrl == '';
+/// Our live API on Render. To use another one (for example, on this computer):
+/// --dart-define=API_URL=http://127.0.0.1:8000
+const apiUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'https://student-risk-api-bio0.onrender.com',
+);
+
+/// Sample data instead of the API, for tests:  --dart-define=USE_MOCK=true
+const useMock = bool.fromEnvironment('USE_MOCK');
 
 /// An error with a message that is safe to show to the user.
 class ApiException implements Exception {
